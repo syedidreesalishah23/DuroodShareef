@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>درود شریف کی محفل</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 12px;
+      background: linear-gradient(135deg, #063b2d, #08734f);
+      color: #fff7dc;
+      font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+      text-align: center;
+    }
+    .card {
+      max-width: 650px;
+      margin: 20px auto;
+      padding: 25px 18px;
+      border: 2px solid #d8b45a;
+      border-radius: 22px;
+      background: rgba(0, 0, 0, 0.20);
+      box-shadow: 0 8px 30px #001c14;
+    }
+    h1 {
+      color: #ffdf83;
+      font-size: 30px;
+      margin: 8px 0 20px;
+    }
+    .bismillah {
+      font-size: 27px;
+      line-height: 2;
+      color: #ffe7a5;
+    }
+    .kalma {
+      font-size: 25px;
+      line-height: 2.2;
+      margin: 15px 0;
+    }
+    .durood {
+      font-size: 23px;
+      line-height: 2.3;
+      color: #fff;
+      margin: 22px 0;
+    }
+    .count-title {
+      font-size: 22px;
+      color: #ffdf83;
+      margin-top: 25px;
+    }
+    #totalCount {
+      font-family: Arial, sans-serif;
+      font-size: 42px;
+      font-weight: bold;
+      color: #ffe28b;
+      margin: 12px;
+      direction: ltr;
+    }
+    button {
+      border: 2px solid #ffe39a;
+      border-radius: 50px;
+      padding: 15px 28px;
+      background: #e2b84f;
+      color: #143c2b;
+      font-size: 22px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 15px 0;
+    }
+    button:active { transform: scale(.96); }
+    #message {
+      min-height: 30px;
+      font-size: 17px;
+    }
+    footer {
+      margin-top: 25px;
+      font-size: 22px;
+      color: #ffe39a;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="bismillah">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+
+    <h1>🌙 درود شریف کی محفل 🌙</h1>
+
+    <div class="kalma">
+      لَا إِلٰهَ إِلَّا اللّٰهُ<br>
+      مُحَمَّدٌ رَّسُولُ اللّٰهِ ﷺ
+    </div>
+
+    <div class="durood">
+      اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ،
+      كَمَا صَلَّيْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ،
+      إِنَّكَ حَمِيدٌ مَجِيدٌ۔<br><br>
+
+      اللَّهُمَّ بَارِكْ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ،
+      كَمَا بَارَكْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ،
+      إِنَّكَ حَمِيدٌ مَجِيدٌ۔
+    </div>
+
+    <div class="count-title">اب تک پڑھے گئے درود شریف</div>
+    <div id="totalCount">0</div>
+
+    <button id="readButton">❤️ درود پڑھ لیا</button>
+    <div id="message"></div>
+
+    <footer>فقیر آست</footer>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from
+      "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+    import { getDatabase, ref, onValue, runTransaction } from
+      "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCJ3skNuZnnetJ9HWUgTBlEN7-xMgSoNgE",
+      authDomain: "darood-shareef-8892b.firebaseapp.com",
+      databaseURL: "https://darood-shareef-8892b-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "darood-shareef-8892b",
+      storageBucket: "darood-shareef-8892b.firebasestorage.app",
+      messagingSenderId: "507887701114",
+      appId: "1:507887701114:web:0246fd9bdf6858f9f3ffc3",
+      measurementId: "G-R6595GMGK6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const countRef = ref(db, "totalCount");
+
+    const countDisplay = document.getElementById("totalCount");
+    const button = document.getElementById("readButton");
+    const message = document.getElementById("message");
+
+    onValue(countRef, (snapshot) => {
+      const total = snapshot.val();
+      countDisplay.textContent = total ?? 0;
+    }, (error) => {
+      message.textContent = "Count load نہیں ہو سکا: " + error.message;
+    });
+
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      message.textContent = "درود شامل ہو رہا ہے...";
+
+      try {
+        await runTransaction(countRef, (current) => {
+          return (current || 0) + 1;
+        });
+        message.textContent = "جزاک اللہ خیر ❤️";
+      } catch (error) {
+        message.textContent = "دوبارہ کوشش کریں: " + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
